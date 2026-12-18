@@ -3,27 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MAHI_TRADE_ | Market Analyzer</title>
+<title>MAHI_TRADE | Market Analyzer</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07111f;color:#eaf3ff;font-family:Arial,sans-serif}
 header{padding:20px;background:#101e31;border-bottom:1px solid #20334c}
 .logo{font-size:23px;font-weight:800;color:#42d9ff}
 .sub{font-size:12px;color:#9bb0c8;margin-top:5px}
-main{padding:16px;max-width:1000px;margin:auto}
+main{padding:16px;max-width:1100px;margin:auto}
 .card{background:#101e31;border:1px solid #263b55;border-radius:14px;padding:16px;margin-bottom:14px}
 h2{font-size:17px;margin:0 0 14px}
 .status{color:#ffc857;font-size:13px}
 select,button{padding:12px;border-radius:9px;border:1px solid #38516c;background:#172941;color:white}
 select{width:100%;margin:8px 0}
 button{background:#087eae;border:0;font-weight:bold;cursor:pointer}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.metric{background:#0a1728;padding:14px;border-radius:10px}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{background:#0a1728;padding:14px;border-radius:10px;overflow-wrap:anywhere}
 .metric small{color:#9bb0c8}
 .metric strong{display:block;font-size:19px;margin-top:8px}
 .signal{font-size:24px;font-weight:800;color:#ffc857}
 .note{font-size:12px;color:#9bb0c8;line-height:1.6}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #263b55;font-size:13px}
+th{color:#42d9ff}
+.up{color:#35df9b}
+.down{color:#ff7474}
+.coin{display:flex;align-items:center;gap:8px}
+.coin img{width:25px;height:25px}
 footer{text-align:center;color:#7890aa;font-size:12px;padding:20px}
+@media(max-width:480px){
+main{padding:10px}
+.card{padding:13px}
+.metric strong{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -31,82 +45,195 @@ footer{text-align:center;color:#7890aa;font-size:12px;padding:20px}
  <div class="logo">MAHI_TRADE_</div>
  <div class="sub">LIVE MARKET ANALYSIS DASHBOARD</div>
 </header>
+
 <main>
- <section class="card">
-  <h2>Market Connection</h2>
-  <div class="status" id="connection">● NOT CONNECTED</div>
-  <p class="note">Live data will appear only after a verified market-data connection is configured.</p>
- </section>
+<section class="card">
+ <h2>Market Connection</h2>
+ <div class="status" id="connection">● NOT CONNECTED</div>
+ <p class="note">Market data is displayed only after a successful provider response.</p>
+</section>
 
- <section class="card">
-  <h2>Select Market</h2>
-  <select id="market">
-   <option value="EUR/USD">EUR/USD - Forex</option>
-   <option value="GBP/USD">GBP/USD - Forex</option>
-   <option value="USD/JPY">USD/JPY - Forex</option>
-   <option value="BTC/USD">BTC/USD - Crypto</option>
-   <option value="ETH/USD">ETH/USD - Crypto</option>
-   <option value="XAU/USD">XAU/USD - Gold</option>
-  </select>
-  <button onclick="getMarketData()">CHECK LIVE MARKET</button>
- </section>
+<section class="card">
+ <h2>Select Market</h2>
+ <select id="market">
+  <option value="EUR/USD">EUR/USD - Forex</option>
+  <option value="GBP/USD">GBP/USD - Forex</option>
+  <option value="USD/JPY">USD/JPY - Forex</option>
+  <option value="BTC/USD">BTC/USD - Crypto</option>
+  <option value="ETH/USD">ETH/USD - Crypto</option>
+  <option value="XAU/USD">XAU/USD - Gold</option>
+  <option value="XAG/USD">XAG/USD - Silver</option>
+  <option value="AAPL">AAPL - Stock</option>
+  <option value="MSFT">MSFT - Stock</option>
+  <option value="NVDA">NVDA - Stock</option>
+  <option value="TSLA">TSLA - Stock</option>
+ </select>
+ <button onclick="getMarketData()">CHECK LIVE MARKET</button>
+</section>
 
- <section class="card">
-  <h2>Market Overview</h2>
-  <div class="grid">
-   <div class="metric"><small>Selected Symbol</small><strong id="symbol">EUR/USD</strong></div>
-   <div class="metric"><small>Current Price</small><strong id="price">--</strong></div>
-   <div class="metric"><small>Market Status</small><strong id="marketStatus">Waiting</strong></div>
-   <div class="metric"><small>Last Updated</small><strong id="updated">--</strong></div>
-  </div>
- </section>
+<section class="card">
+ <h2>Market Overview</h2>
+ <div class="grid">
+  <div class="metric"><small>Selected Symbol</small><strong id="symbol">EUR/USD</strong></div>
+  <div class="metric"><small>Current Price</small><strong id="price">--</strong></div>
+  <div class="metric"><small>Market Status</small><strong id="marketStatus">Waiting</strong></div>
+  <div class="metric"><small>Last Updated</small><strong id="updated">--</strong></div>
+ </div>
+</section>
 
- <section class="card">
-  <h2>AI Market Analysis</h2>
-  <div class="signal" id="signal">WAIT</div>
-  <p id="analysis">Waiting for verified market data. No trade signal available.</p>
-  <p class="note">This dashboard is for market research and virtual learning only. Signals are not guaranteed and no real-money trades are executed.</p>
- </section>
+<section class="card">
+ <h2>Top 100 Cryptocurrency</h2>
+ <p class="note" id="cryptoStatus">Press refresh to load CoinGecko market data.</p>
+ <button id="cryptoButton" onclick="loadCrypto()">REFRESH TOP 100</button>
+ <div class="table-wrap" style="margin-top:14px">
+  <table>
+   <thead>
+    <tr>
+     <th>Rank</th>
+     <th>Coin</th>
+     <th>Price (USD)</th>
+     <th>24h Change</th>
+     <th>Market Cap</th>
+    </tr>
+   </thead>
+   <tbody id="cryptoRows">
+    <tr><td colspan="5">Crypto data not loaded yet.</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
 
- <section class="card">
-  <h2>Virtual Trade Dashboard</h2>
-  <div class="grid">
-   <div class="metric"><small>Active Virtual Trades</small><strong>0</strong></div>
-   <div class="metric"><small>Virtual Profit / Loss</small><strong>₹0.00</strong></div>
-  </div>
-  <p class="note">Virtual trading features will be added in the next development stage.</p>
- </section>
+<section class="card">
+ <h2>AI Market Analysis</h2>
+ <div class="signal" id="signal">WAIT</div>
+ <p id="analysis">Technical analysis engine is not configured yet.</p>
+ <p class="note">For research and virtual learning only. No real-money trades are executed. Signals are not guaranteed.</p>
+</section>
+
+<section class="card">
+ <h2>Virtual Trade Dashboard</h2>
+ <div class="grid">
+  <div class="metric"><small>Active Virtual Trades</small><strong>0</strong></div>
+  <div class="metric"><small>Virtual Profit / Loss</small><strong>₹0.00</strong></div>
+ </div>
+ <p class="note">Virtual trade tracking will be added in the next development stage.</p>
+</section>
 </main>
+
 <footer>MAHI_TRADE_ · Market analysis and learning platform</footer>
 
 <script>
+const API = "https://mahi-trade-api.kavalimahesh053.workers.dev";
+
 async function getMarketData(){
- const symbol=document.getElementById("market").value;
- document.getElementById("symbol").textContent=symbol;
- document.getElementById("connection").textContent="● CHECKING CONNECTION...";
- document.getElementById("marketStatus").textContent="Checking";
- document.getElementById("signal").textContent="WAIT";
- document.getElementById("analysis").textContent="Waiting for verified market data. No trade signal available.";
+ const symbol = document.getElementById("market").value;
+ const connection = document.getElementById("connection");
+ const price = document.getElementById("price");
+
+ document.getElementById("symbol").textContent = symbol;
+ connection.textContent = "● CHECKING CONNECTION...";
+ document.getElementById("marketStatus").textContent = "Checking";
+ document.getElementById("signal").textContent = "WAIT";
+ document.getElementById("analysis").textContent =
+ "Price received does not automatically create a trade signal.";
 
  try{
-  const response=await fetch("https://mahi-trade-api.kavalimahesh053.workers.dev/api/quote?symbol="+encodeURIComponent(symbol));
-  if(!response.ok) throw new Error("Market data service not configured");
-  const data=await response.json();
-  if(!data.price || !Number.isFinite(Number(data.price))) throw new Error("Invalid price data");
-  document.getElementById("price").textContent=data.price;
-  document.getElementById("updated").textContent=new Date().toLocaleTimeString();
-  document.getElementById("connection").textContent="● LIVE DATA RECEIVED";
-  document.getElementById("marketStatus").textContent="Connected";
-  document.getElementById("analysis").textContent="Price received. Technical analysis engine is not configured yet.";
+  const response = await fetch(API + "/api/quote?symbol=" + encodeURIComponent(symbol));
+  const data = await response.json();
+
+  if(!response.ok || !data.price || !Number.isFinite(Number(data.price))){
+   throw new Error(data.error || "Market data unavailable");
+  }
+
+  price.textContent = Number(data.price).toLocaleString("en-US");
+  document.getElementById("updated").textContent = new Date().toLocaleTimeString();
+  connection.textContent = "● LIVE DATA RECEIVED";
+  document.getElementById("marketStatus").textContent = "Connected";
+  document.getElementById("analysis").textContent =
+   "Verified price received from " + (data.source || "market provider") +
+   ". Technical analysis engine is not configured yet.";
+
  }catch(error){
-  document.getElementById("price").textContent="--";
-  document.getElementById("updated").textContent="--";
-  document.getElementById("connection").textContent="● NOT CONNECTED";
-  document.getElementById("marketStatus").textContent="Unavailable";
-  document.getElementById("analysis").textContent=error.message+". Configure the secure market-data backend before using live prices.";
+  price.textContent = "--";
+  document.getElementById("updated").textContent = "--";
+  connection.textContent = "● NOT CONNECTED";
+  document.getElementById("marketStatus").textContent = "Unavailable";
+  document.getElementById("analysis").textContent = error.message;
+ }
+}
+
+async function loadCrypto(){
+ const button = document.getElementById("cryptoButton");
+ const status = document.getElementById("cryptoStatus");
+ const rows = document.getElementById("cryptoRows");
+
+ button.disabled = true;
+ status.textContent = "Connecting to CoinGecko...";
+ rows.innerHTML = "<tr><td colspan='5'>Loading crypto market data...</td></tr>";
+
+ try{
+  const response = await fetch(API + "/api/crypto/top100");
+  const data = await response.json();
+
+  if(!response.ok || !Array.isArray(data.assets)){
+   throw new Error(data.error || "Crypto data unavailable");
+  }
+
+  rows.innerHTML = "";
+
+  data.assets.forEach(coin => {
+   const tr = document.createElement("tr");
+
+   const rank = document.createElement("td");
+   rank.textContent = coin.rank ?? "--";
+
+   const nameCell = document.createElement("td");
+   const coinBox = document.createElement("div");
+   coinBox.className = "coin";
+
+   if(coin.image){
+    const img = document.createElement("img");
+    img.src = coin.image;
+    img.alt = "";
+    img.loading = "lazy";
+    coinBox.appendChild(img);
+   }
+
+   const name = document.createElement("span");
+   name.textContent = coin.name + " (" + coin.symbol + ")";
+   coinBox.appendChild(name);
+   nameCell.appendChild(coinBox);
+
+   const priceCell = document.createElement("td");
+   priceCell.textContent = coin.price == null
+    ? "--" : "$" + Number(coin.price).toLocaleString("en-US");
+
+   const changeCell = document.createElement("td");
+   const change = Number(coin.change24h);
+   changeCell.textContent = Number.isFinite(change) ? change.toFixed(2) + "%" : "--";
+   changeCell.className = Number.isFinite(change)
+    ? (change >= 0 ? "up" : "down") : "";
+
+   const capCell = document.createElement("td");
+   capCell.textContent = coin.marketCap == null
+    ? "--" : "$" + Number(coin.marketCap).toLocaleString("en-US");
+
+   tr.append(rank, nameCell, priceCell, changeCell, capCell);
+   rows.appendChild(tr);
+  });
+
+  status.textContent = "● " + data.count +
+   " coins received from " + data.source + " · Updated " +
+   new Date().toLocaleTimeString();
+
+ }catch(error){
+  rows.innerHTML = "<tr><td colspan='5'>Crypto data unavailable. Please try again.</td></tr>";
+  status.textContent = "● ERROR: " + error.message;
+ }finally{
+  button.disabled = false;
  }
 }
 </script>
 </body>
-  </html>
-  
+ </html>
+ 
