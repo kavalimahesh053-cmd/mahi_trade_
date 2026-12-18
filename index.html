@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAHI_TRADE_ | Market Analyzer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#eaf3ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#101e31;border-bottom:1px solid #20334c}
+.logo{font-size:23px;font-weight:800;color:#42d9ff}
+.sub{font-size:12px;color:#9bb0c8;margin-top:5px}
+main{padding:16px;max-width:1000px;margin:auto}
+.card{background:#101e31;border:1px solid #263b55;border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 14px}
+.status{color:#ffc857;font-size:13px}
+select,button{padding:12px;border-radius:9px;border:1px solid #38516c;background:#172941;color:white}
+select{width:100%;margin:8px 0}
+button{background:#087eae;border:0;font-weight:bold;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#0a1728;padding:14px;border-radius:10px}
+.metric small{color:#9bb0c8}
+.metric strong{display:block;font-size:19px;margin-top:8px}
+.signal{font-size:24px;font-weight:800;color:#ffc857}
+.note{font-size:12px;color:#9bb0c8;line-height:1.6}
+footer{text-align:center;color:#7890aa;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">MAHI_TRADE_</div>
+ <div class="sub">LIVE MARKET ANALYSIS DASHBOARD</div>
+</header>
+<main>
+ <section class="card">
+  <h2>Market Connection</h2>
+  <div class="status" id="connection">● NOT CONNECTED</div>
+  <p class="note">Live data will appear only after a verified market-data connection is configured.</p>
+ </section>
+
+ <section class="card">
+  <h2>Select Market</h2>
+  <select id="market">
+   <option value="EUR/USD">EUR/USD - Forex</option>
+   <option value="GBP/USD">GBP/USD - Forex</option>
+   <option value="USD/JPY">USD/JPY - Forex</option>
+   <option value="BTC/USD">BTC/USD - Crypto</option>
+   <option value="ETH/USD">ETH/USD - Crypto</option>
+   <option value="XAU/USD">XAU/USD - Gold</option>
+  </select>
+  <button onclick="getMarketData()">CHECK LIVE MARKET</button>
+ </section>
+
+ <section class="card">
+  <h2>Market Overview</h2>
+  <div class="grid">
+   <div class="metric"><small>Selected Symbol</small><strong id="symbol">EUR/USD</strong></div>
+   <div class="metric"><small>Current Price</small><strong id="price">--</strong></div>
+   <div class="metric"><small>Market Status</small><strong id="marketStatus">Waiting</strong></div>
+   <div class="metric"><small>Last Updated</small><strong id="updated">--</strong></div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>AI Market Analysis</h2>
+  <div class="signal" id="signal">WAIT</div>
+  <p id="analysis">Waiting for verified market data. No trade signal available.</p>
+  <p class="note">This dashboard is for market research and virtual learning only. Signals are not guaranteed and no real-money trades are executed.</p>
+ </section>
+
+ <section class="card">
+  <h2>Virtual Trade Dashboard</h2>
+  <div class="grid">
+   <div class="metric"><small>Active Virtual Trades</small><strong>0</strong></div>
+   <div class="metric"><small>Virtual Profit / Loss</small><strong>₹0.00</strong></div>
+  </div>
+  <p class="note">Virtual trading features will be added in the next development stage.</p>
+ </section>
+</main>
+<footer>MAHI_TRADE_ · Market analysis and learning platform</footer>
+
+<script>
+async function getMarketData(){
+ const symbol=document.getElementById("market").value;
+ document.getElementById("symbol").textContent=symbol;
+ document.getElementById("connection").textContent="● CHECKING CONNECTION...";
+ document.getElementById("marketStatus").textContent="Checking";
+ document.getElementById("signal").textContent="WAIT";
+ document.getElementById("analysis").textContent="Waiting for verified market data. No trade signal available.";
+
+ try{
+  const response=await fetch("/api/quote?symbol="+encodeURIComponent(symbol));
+  if(!response.ok) throw new Error("Market data service not configured");
+  const data=await response.json();
+  if(!data.price || !Number.isFinite(Number(data.price))) throw new Error("Invalid price data");
+  document.getElementById("price").textContent=data.price;
+  document.getElementById("updated").textContent=new Date().toLocaleTimeString();
+  document.getElementById("connection").textContent="● LIVE DATA RECEIVED";
+  document.getElementById("marketStatus").textContent="Connected";
+  document.getElementById("analysis").textContent="Price received. Technical analysis engine is not configured yet.";
+ }catch(error){
+  document.getElementById("price").textContent="--";
+  document.getElementById("updated").textContent="--";
+  document.getElementById("connection").textContent="● NOT CONNECTED";
+  document.getElementById("marketStatus").textContent="Unavailable";
+  document.getElementById("analysis").textContent=error.message+". Configure the secure market-data backend before using live prices.";
+ }
+}
+</script>
+</body>
+  </html>
+  
