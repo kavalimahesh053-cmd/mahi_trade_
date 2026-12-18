@@ -89,7 +89,7 @@ async function getMarketData(){
  document.getElementById("analysis").textContent="Waiting for verified market data. No trade signal available.";
 
  try{
-  const response=await fetch("/api/quote?symbol="+encodeURIComponent(symbol));
+  const response=await fetch("https://mahi-trade-api.kavalimahesh053.workers.dev/api/quote?symbol="+encodeURIComponent(symbol));
   if(!response.ok) throw new Error("Market data service not configured");
   const data=await response.json();
   if(!data.price || !Number.isFinite(Number(data.price))) throw new Error("Invalid price data");
