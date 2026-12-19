@@ -624,6 +624,12 @@ setInterval(()=>{
  loadQuote();
  $("lastUpdate").textContent="Updated "+new Date().toLocaleTimeString();
 },60000);
+
+setInterval(()=>{
+ if(document.visibilityState==="visible"){
+  loadCandles();
+ }
+},300000);
 </script>
 </body>
 </html>
