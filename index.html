@@ -381,7 +381,59 @@ async function loadCandles(){
   $("dataStatus").textContent="Unavailable";
  }
    }
- 
+ function getSmartAnalysis(rows){
+ const data=rows.filter(c=>
+  Number.isFinite(Number(c.high)) &&
+  Number.isFinite(Number(c.low)) &&
+  Number.isFinite(Number(c.close))
+ );
+
+ if(data.length<50) return {
+  trend:"Insufficient data",
+  pattern:"Not available",
+  entry:"Not available",
+  stop:"Not available",
+  target:"Not available"
+ };
+
+ const last=data[data.length-1];
+ const prev=data[data.length-2];
+ const price=Number(last.close);
+ const high=Number(last.high);
+ const low=Number(last.low);
+
+ const closes=data.map(c=>Number(c.close));
+ const ema9=calculateEMA(closes,9);
+ const ema21=calculateEMA(closes,21);
+
+ const trend=ema9>ema21?"Bullish":
+  ema9<ema21?"Bearish":"Sideways";
+
+ let pattern="No clear pattern";
+
+ if(Number(last.close)>Number(last.open) &&
+    Number(prev.close)<Number(prev.open) &&
+    Number(last.close)>Number(prev.open)){
+  pattern="Possible Bullish Engulfing";
+ }else if(Number(last.close)<Number(last.open) &&
+    Number(prev.close)>Number(prev.open) &&
+    Number(last.close)<Number(prev.open)){
+  pattern="Possible Bearish Engulfing";
+ }
+
+ const range=high-low;
+ const entry=price;
+ const stop=trend==="Bullish"?price-range:price+range;
+ const target=trend==="Bullish"?price+range*2:price-range*2;
+
+ return {
+  trend,
+  pattern,
+  entry:entry.toFixed(5),
+  stop:stop.toFixed(5),
+  target:target.toFixed(5)
+ };
+   }
 function calculateEMA(values, period){
   if(values.length < period) return null;
   const k = 2 / (period + 1);
