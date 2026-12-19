@@ -136,7 +136,29 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
     </div>
     <p class="muted">Technical indicators and signal engine will be added in the next upgrade. This version does not generate BUY/SELL recommendations.</p>
    </div>
-  </aside>
+ <div class="panel">
+  <h2>Technical Analyzer</h2>
+  <div class="stat">
+    <span class="muted">RSI (14)</span>
+    <b id="rsiValue">Calculating...</b>
+  </div>
+  <div class="stat">
+    <span class="muted">MACD</span>
+    <b id="macdValue">Calculating...</b>
+  </div>
+  <div class="stat">
+    <span class="muted">EMA 9 / 21</span>
+    <b id="emaValue">Calculating...</b>
+  </div>
+  <div class="stat">
+    <span class="muted">EMA 50 / 200</span>
+    <b id="emaLongValue">Calculating...</b>
+  </div>
+  <div class="stat">
+    <span class="muted">Signal</span>
+    <b id="signalValue">WAIT</b>
+  </div>
+ </div> </aside>
  </div>
 </main>
 
@@ -294,6 +316,7 @@ async function loadCandles(){
   if(!candleSeries)setupChart();
   if(!candleSeries)throw new Error("Chart unavailable");
   candleSeries.setData(rows);
+  analyzeCandles(rows);
   chart.timeScale().fitContent();
   $("chartMessage").textContent=rows.length+" real candles · "+d.source;
   $("dataStatus").textContent="Loaded";
@@ -302,7 +325,54 @@ async function loadCandles(){
   $("dataStatus").textContent="Unavailable";
  }
 }
+function calculateEMA(values, period){
+  if(values.length < period) return null;
+  const k = 2 / (period + 1);
+  let ema = values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+  for(let i=period;i<values.length;i++){
+    ema = values[i]*k + ema*(1-k);
+  }
+  return ema;
+}
 
+function analyzeCandles(rows){
+  const closes = rows.map(c=>Number(c.close)).filter(Number.isFinite);
+  if(closes.length < 200) return;
+
+  const ema9 = calculateEMA(closes,9);
+  const ema21 = calculateEMA(closes,21);
+  const ema50 = calculateEMA(closes,50);
+  const ema200 = calculateEMA(closes,200);
+
+  let gains=0, losses=0;
+  for(let i=closes.length-14;i<closes.length;i++){
+    const change=closes[i]-closes[i-1];
+    if(change>0) gains+=change;
+    else losses-=change;
+  }
+
+  const avgGain=gains/14;
+  const avgLoss=losses/14;
+  const rsi=avgLoss===0?100:100-(100/(1+avgGain/avgLoss));
+
+  const macdFast=calculateEMA(closes,12);
+  const macdSlow=calculateEMA(closes,26);
+  const macd=macdFast-macdSlow;
+
+  $("rsiValue").textContent=rsi.toFixed(2);
+  $("macdValue").textContent=macd.toFixed(5);
+  $("emaValue").textContent=ema9.toFixed(5)+" / "+ema21.toFixed(5);
+  $("emaLongValue").textContent=ema50.toFixed(5)+" / "+ema200.toFixed(5);
+
+  let signal="WAIT";
+  if(ema9>ema21 && ema21>ema50 && ema50>ema200 && rsi>50 && rsi<70 && macd>0){
+    signal="BUY";
+  }else if(ema9<ema21 && ema21<ema50 && ema50<ema200 && rsi<50 && rsi>30 && macd<0){
+    signal="SELL";
+  }
+
+  $("signalValue").textContent=signal;
+ }
 function saveTrades(){
  localStorage.setItem("mahiTrades",JSON.stringify(trades));
  localStorage.setItem("mahiHistory",JSON.stringify(history));
