@@ -343,35 +343,36 @@ function candleTime(value){
  return Math.floor(t/1000);
 }
 
+
 async function loadCandles(){
  $("chartMessage").textContent="Loading "+timeframe+" candles...";
  $("infoTF").textContent=timeframe;
  try{
   const d=await api("/api/candles?symbol="+encodeURIComponent(symbol)+
-    "&interval="+timeframe+"&outputsize=300");
+   "&interval="+timeframe+"&outputsize=300");
+
   const rows=(d.candles||[]).map(c=>({
    time:candleTime(c.time),
-   open:c.open,high:c.high,low:c.low,close:c.close
+   open:Number(c.open),
+   high:Number(c.high),
+   low:Number(c.low),
+   close:Number(c.close)
   })).filter(c=>Number.isFinite(c.time)&&c.open>0&&c.high>0&&c.low>0&&c.close>0);
 
-  if(!rows.length)throw new Error("No historical candles available");
-  if(!candleSeries)setupChart();
-  if(!candleSeries)throw new Error("Chart unavailable");
+  if(!rows.length) throw new Error("No historical candles available");
+  if(!candleSeries) setupChart();
+  if(!candleSeries) throw new Error("Chart unavailable");
+
   candleSeries.setData(rows);
-analyzeCandles(rows);
-const smart = getSmartAnalysis(rows);
-$("smartTrend").textContent = smart.trend;
-$("smartPattern").textContent = smart.pattern;
-$("smartEntry").textContent = smart.entry;
-$("smartStop").textContent = smart.stop;
-$("smartTarget").textContent = smart.target;
-const smart = getSmartAnalysis(rows);
-$("smartTrend").textContent = smart.trend;
-$("smartPattern").textContent = smart.pattern;
-$("smartEntry").textContent = smart.entry;
-$("smartStop").textContent = smart.stop;
-$("smartTarget").textContent = smart.target;
   analyzeCandles(rows);
+
+  const smart=getSmartAnalysis(rows);
+  $("smartTrend").textContent=smart.trend;
+  $("smartPattern").textContent=smart.pattern;
+  $("smartEntry").textContent=smart.entry;
+  $("smartStop").textContent=smart.stop;
+  $("smartTarget").textContent=smart.target;
+
   chart.timeScale().fitContent();
   $("chartMessage").textContent=rows.length+" real candles · "+d.source;
   $("dataStatus").textContent="Loaded";
@@ -379,7 +380,8 @@ $("smartTarget").textContent = smart.target;
   $("chartMessage").textContent="Chart unavailable: "+e.message;
   $("dataStatus").textContent="Unavailable";
  }
-}
+   }
+ 
 function calculateEMA(values, period){
   if(values.length < period) return null;
   const k = 2 / (period + 1);
