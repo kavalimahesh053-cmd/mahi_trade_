@@ -3,237 +3,224 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MAHI_TRADE | Market Analyzer</title>
+<title>MAHI_TRADE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07111f;color:#eaf3ff;font-family:Arial,sans-serif}
-header{padding:20px;background:#101e31;border-bottom:1px solid #20334c}
-.logo{font-size:23px;font-weight:800;color:#42d9ff}
-.sub{font-size:12px;color:#9bb0c8;margin-top:5px}
-main{padding:16px;max-width:1100px;margin:auto}
-.card{background:#101e31;border:1px solid #263b55;border-radius:14px;padding:16px;margin-bottom:14px}
-h2{font-size:17px;margin:0 0 14px}
-.status{color:#ffc857;font-size:13px}
-select,button{padding:12px;border-radius:9px;border:1px solid #38516c;background:#172941;color:white}
-select{width:100%;margin:8px 0}
-button{background:#087eae;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.metric{background:#0a1728;padding:14px;border-radius:10px;overflow-wrap:anywhere}
-.metric small{color:#9bb0c8}
-.metric strong{display:block;font-size:19px;margin-top:8px}
-.signal{font-size:24px;font-weight:800;color:#ffc857}
-.note{font-size:12px;color:#9bb0c8;line-height:1.6}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:560px}
-th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #263b55;font-size:13px}
-th{color:#42d9ff}
-.up{color:#35df9b}
-.down{color:#ff7474}
-.coin{display:flex;align-items:center;gap:8px}
-.coin img{width:25px;height:25px}
-footer{text-align:center;color:#7890aa;font-size:12px;padding:20px}
-@media(max-width:480px){
-main{padding:10px}
-.card{padding:13px}
-.metric strong{font-size:16px}
-}
+body{margin:0;background:#07111f;color:#eaf5ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#0b1b2d;border-bottom:1px solid #123b50}
+.logo{font-size:25px;font-weight:800;color:#20d9ff;letter-spacing:2px}
+.sub{font-size:12px;color:#8ba9bd;margin-top:5px}
+main{max-width:1100px;margin:auto;padding:16px}
+.card{background:#0c1d30;border:1px solid #173c52;border-radius:14px;padding:16px;margin-bottom:15px}
+h2{font-size:16px;color:#28dfff;margin:0 0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+button,select,input{background:#10283c;color:#eaf5ff;border:1px solid #24516b;padding:11px;border-radius:8px;font-size:14px}
+button{cursor:pointer}
+button.active,.primary{background:#087e9d;border-color:#20d9ff}
+button:disabled{opacity:.4}
+select,input{width:100%;margin:5px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.price{font-size:30px;color:#24e0ff;font-weight:bold;margin:12px 0}
+.muted{color:#89a8bd;font-size:12px}
+.status{font-size:13px;margin-top:8px;color:#a5c8d9}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #1a354a}
+th{color:#20d9ff}
+.listbox{max-height:340px;overflow:auto}
+.good{color:#35df9a}.bad{color:#ff7272}
+.signal{font-size:24px;font-weight:bold;color:#ffc85b}
+footer{text-align:center;color:#66869b;padding:20px;font-size:12px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.price{font-size:25px}main{padding:10px}}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">MAHI_TRADE_</div>
- <div class="sub">LIVE MARKET ANALYSIS DASHBOARD</div>
+ <div class="logo">MAHI_TRADE ⚡</div>
+ <div class="sub">SMART MARKET DASHBOARD · LIVE DATA</div>
 </header>
-
 <main>
-<section class="card">
- <h2>Market Connection</h2>
- <div class="status" id="connection">● NOT CONNECTED</div>
- <p class="note">Market data is displayed only after a successful provider response.</p>
-</section>
-
-<section class="card">
- <h2>Select Market</h2>
- <select id="market">
-  <option value="EUR/USD">EUR/USD - Forex</option>
-  <option value="GBP/USD">GBP/USD - Forex</option>
-  <option value="USD/JPY">USD/JPY - Forex</option>
-  <option value="BTC/USD">BTC/USD - Crypto</option>
-  <option value="ETH/USD">ETH/USD - Crypto</option>
-  <option value="XAU/USD">XAU/USD - Gold</option>
-  <option value="XAG/USD">XAG/USD - Silver</option>
-  <option value="AAPL">AAPL - Stock</option>
-  <option value="MSFT">MSFT - Stock</option>
-  <option value="NVDA">NVDA - Stock</option>
-  <option value="TSLA">TSLA - Stock</option>
- </select>
- <button onclick="getMarketData()">CHECK LIVE MARKET</button>
-</section>
-
-<section class="card">
- <h2>Market Overview</h2>
- <div class="grid">
-  <div class="metric"><small>Selected Symbol</small><strong id="symbol">EUR/USD</strong></div>
-  <div class="metric"><small>Current Price</small><strong id="price">--</strong></div>
-  <div class="metric"><small>Market Status</small><strong id="marketStatus">Waiting</strong></div>
-  <div class="metric"><small>Last Updated</small><strong id="updated">--</strong></div>
+ <div class="card">
+  <h2>MARKET SELECTOR</h2>
+  <div class="tabs">
+   <button class="active" onclick="changeMarket('forex',this)">Forex</button>
+   <button onclick="changeMarket('crypto',this)">Crypto</button>
+   <button onclick="changeMarket('stocks',this)">Stocks</button>
+   <button onclick="changeMarket('metals',this)">Gold / Silver</button>
+  </div>
+  <div class="row">
+   <div>
+    <label class="muted">Search market</label>
+    <input id="search" placeholder="Search symbol or name..." oninput="renderList()">
+   </div>
+   <div>
+    <label class="muted">Select market</label>
+    <select id="symbol" onchange="loadQuote()"></select>
+   </div>
+  </div>
  </div>
-</section>
 
-<section class="card">
- <h2>Top 100 Cryptocurrency</h2>
- <p class="note" id="cryptoStatus">Press refresh to load CoinGecko market data.</p>
- <button id="cryptoButton" onclick="loadCrypto()">REFRESH TOP 100</button>
- <div class="table-wrap" style="margin-top:14px">
-  <table>
-   <thead>
-    <tr>
-     <th>Rank</th>
-     <th>Coin</th>
-     <th>Price (USD)</th>
-     <th>24h Change</th>
-     <th>Market Cap</th>
-    </tr>
-   </thead>
-   <tbody id="cryptoRows">
-    <tr><td colspan="5">Crypto data not loaded yet.</td></tr>
-   </tbody>
-  </table>
+ <div class="card">
+  <h2>LIVE MARKET PRICE</h2>
+  <div id="selectedName">Select a market</div>
+  <div class="price" id="price">--</div>
+  <div class="status" id="quoteStatus">Waiting for market data...</div>
+  <button class="primary" onclick="loadQuote()">↻ Refresh Price</button>
+  <div class="muted" style="margin-top:10px">Prices are shown only when the data provider returns a valid quote.</div>
  </div>
-</section>
 
-<section class="card">
- <h2>AI Market Analysis</h2>
- <div class="signal" id="signal">WAIT</div>
- <p id="analysis">Technical analysis engine is not configured yet.</p>
- <p class="note">For research and virtual learning only. No real-money trades are executed. Signals are not guaranteed.</p>
-</section>
-
-<section class="card">
- <h2>Virtual Trade Dashboard</h2>
- <div class="grid">
-  <div class="metric"><small>Active Virtual Trades</small><strong>0</strong></div>
-  <div class="metric"><small>Virtual Profit / Loss</small><strong>₹0.00</strong></div>
+ <div class="card">
+  <h2>AI MARKET ANALYSIS</h2>
+  <div class="signal">WAIT</div>
+  <p class="muted">Technical analysis is not active yet. Historical candles and indicator calculations are required before generating reliable BUY or SELL signals.</p>
+  <div class="status">Status: Analyzer setup pending</div>
  </div>
- <p class="note">Virtual trade tracking will be added in the next development stage.</p>
-</section>
+
+ <div class="card">
+  <h2>MARKET LIST</h2>
+  <div class="muted" id="listStatus">Loading market list...</div>
+  <div class="listbox">
+   <table>
+    <thead><tr><th>#</th><th>Symbol / Name</th><th>Price / Info</th></tr></thead>
+    <tbody id="marketRows"></tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>VIRTUAL TRADE DASHBOARD</h2>
+  <p class="muted">Paper-trading section. No real money is used. Trade tracking will be added in the next development stage.</p>
+  <div class="row">
+   <div><div class="muted">Trade status</div><strong>Not started</strong></div>
+   <div><div class="muted">Virtual balance</div><strong>Not configured</strong></div>
+  </div>
+ </div>
 </main>
-
-<footer>MAHI_TRADE_ · Market analysis and learning platform</footer>
+<footer>MAHI_TRADE · Educational market dashboard · Not financial advice</footer>
 
 <script>
-const API = "https://mahi-trade-api.kavalimahesh053.workers.dev";
+const API="https://mahi-trade-api.kavalimahesh053.workers.dev";
+let market="forex",items=[],currentSymbol="EUR/USD",quoteTimer=null;
 
-async function getMarketData(){
- const symbol = document.getElementById("market").value;
- const connection = document.getElementById("connection");
- const price = document.getElementById("price");
+const fallback={
+ forex:["EUR/USD","GBP/USD","USD/JPY","USD/CHF","AUD/USD","USD/CAD","NZD/USD"],
+ crypto:["bitcoin","ethereum","tether","binancecoin","solana"],
+ stocks:["AAPL","MSFT","GOOGL","AMZN","NVDA","TSLA"],
+ metals:["XAU/USD","XAG/USD"]
+};
 
- document.getElementById("symbol").textContent = symbol;
- connection.textContent = "● CHECKING CONNECTION...";
- document.getElementById("marketStatus").textContent = "Checking";
- document.getElementById("signal").textContent = "WAIT";
- document.getElementById("analysis").textContent =
- "Price received does not automatically create a trade signal.";
-
+function extractArray(data){
+ if(Array.isArray(data))return data;
+ if(!data||typeof data!=="object")return [];
+ for(const key of ["data","pairs","coins","stocks","results","items"]){
+  if(Array.isArray(data[key]))return data[key];
+ }
+ return [];
+}
+function getSymbol(item){
+ if(typeof item==="string")return item;
+ return item.symbol||item.pair||item.ticker||item.id||item.name||"";
+}
+function getName(item){
+ if(typeof item==="string")return item;
+ return item.name||item.symbol||item.pair||item.id||"";
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function endpoint(){
+ if(market==="forex")return "/api/forex/top100";
+ if(market==="crypto")return "/api/crypto/top100";
+ if(market==="stocks")return "/api/stocks/top100";
+ return null;
+}
+async function changeMarket(type,btn){
+ market=type;
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ document.getElementById("search").value="";
+ await loadList();
+}
+async function loadList(){
+ const status=document.getElementById("listStatus");
+ status.textContent="Loading "+market+"...";
+ items=[];
  try{
-  const response = await fetch(API + "/api/quote?symbol=" + encodeURIComponent(symbol));
-  const data = await response.json();
-
-  if(!response.ok || !data.price || !Number.isFinite(Number(data.price))){
-   throw new Error(data.error || "Market data unavailable");
+  if(market==="metals"){
+   items=["XAU/USD","XAG/USD"];
+  }else{
+   const response=await fetch(API+endpoint());
+   const data=await response.json();
+   if(!response.ok||data.error)throw Error(data.error||"Provider error");
+   items=extractArray(data);
+   if(!items.length)throw Error("No market items returned");
   }
-
-  price.textContent = Number(data.price).toLocaleString("en-US");
-  document.getElementById("updated").textContent = new Date().toLocaleTimeString();
-  connection.textContent = "● LIVE DATA RECEIVED";
-  document.getElementById("marketStatus").textContent = "Connected";
-  document.getElementById("analysis").textContent =
-   "Verified price received from " + (data.source || "market provider") +
-   ". Technical analysis engine is not configured yet.";
-
- }catch(error){
-  price.textContent = "--";
-  document.getElementById("updated").textContent = "--";
-  connection.textContent = "● NOT CONNECTED";
-  document.getElementById("marketStatus").textContent = "Unavailable";
-  document.getElementById("analysis").textContent = error.message;
+  renderList();
+  const first=getSymbol(items[0]);
+  if(first){
+   currentSymbol=market==="crypto"&&typeof items[0]==="object"?
+     (items[0].symbol||items[0].id||first):first;
+   populateSelect();
+   loadQuote();
+  }
+  status.textContent=items.length+" market items loaded.";
+ }catch(e){
+  items=fallback[market]||[];
+  populateSelect();
+  renderList();
+  status.textContent="API list error: "+e.message+". Showing symbol choices only; these are not live prices.";
  }
 }
-
-async function loadCrypto(){
- const button = document.getElementById("cryptoButton");
- const status = document.getElementById("cryptoStatus");
- const rows = document.getElementById("cryptoRows");
-
- button.disabled = true;
- status.textContent = "Connecting to CoinGecko...";
- rows.innerHTML = "<tr><td colspan='5'>Loading crypto market data...</td></tr>";
-
+function populateSelect(){
+ const select=document.getElementById("symbol");
+ select.innerHTML="";
+ items.forEach(item=>{
+  const sym=getSymbol(item);
+  if(!sym)return;
+  const opt=document.createElement("option");
+  opt.value=sym;
+  opt.textContent=getName(item);
+  select.appendChild(opt);
+ });
+ if([...select.options].some(o=>o.value===currentSymbol))select.value=currentSymbol;
+ else if(select.options.length){select.selectedIndex=0;currentSymbol=select.value;}
+}
+function renderList(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const body=document.getElementById("marketRows");
+ body.innerHTML="";
+ items.filter(item=>(getSymbol(item)+" "+getName(item)).toLowerCase().includes(query))
+ .slice(0,100).forEach((item,i)=>{
+  const sym=getSymbol(item);
+  const tr=document.createElement("tr");
+  tr.innerHTML="<td>"+(i+1)+"</td><td>"+escapeHTML(getName(item))+"</td><td>"+escapeHTML(sym)+"</td>";
+  tr.style.cursor="pointer";
+  tr.onclick=()=>{currentSymbol=sym;document.getElementById("symbol").value=sym;loadQuote();};
+  body.appendChild(tr);
+ });
+}
+async function loadQuote(){
+ const select=document.getElementById("symbol");
+ if(select.value)currentSymbol=select.value;
+ if(!currentSymbol)return;
+ document.getElementById("selectedName").textContent=currentSymbol;
+ document.getElementById("price").textContent="Loading...";
+ document.getElementById("quoteStatus").textContent="Connecting to market provider...";
  try{
-  const response = await fetch(API + "/api/crypto/top100");
-  const data = await response.json();
-
-  if(!response.ok || !Array.isArray(data.assets)){
-   throw new Error(data.error || "Crypto data unavailable");
-  }
-
-  rows.innerHTML = "";
-
-  data.assets.forEach(coin => {
-   const tr = document.createElement("tr");
-
-   const rank = document.createElement("td");
-   rank.textContent = coin.rank ?? "--";
-
-   const nameCell = document.createElement("td");
-   const coinBox = document.createElement("div");
-   coinBox.className = "coin";
-
-   if(coin.image){
-    const img = document.createElement("img");
-    img.src = coin.image;
-    img.alt = "";
-    img.loading = "lazy";
-    coinBox.appendChild(img);
-   }
-
-   const name = document.createElement("span");
-   name.textContent = coin.name + " (" + coin.symbol + ")";
-   coinBox.appendChild(name);
-   nameCell.appendChild(coinBox);
-
-   const priceCell = document.createElement("td");
-   priceCell.textContent = coin.price == null
-    ? "--" : "$" + Number(coin.price).toLocaleString("en-US");
-
-   const changeCell = document.createElement("td");
-   const change = Number(coin.change24h);
-   changeCell.textContent = Number.isFinite(change) ? change.toFixed(2) + "%" : "--";
-   changeCell.className = Number.isFinite(change)
-    ? (change >= 0 ? "up" : "down") : "";
-
-   const capCell = document.createElement("td");
-   capCell.textContent = coin.marketCap == null
-    ? "--" : "$" + Number(coin.marketCap).toLocaleString("en-US");
-
-   tr.append(rank, nameCell, priceCell, changeCell, capCell);
-   rows.appendChild(tr);
-  });
-
-  status.textContent = "● " + data.count +
-   " coins received from " + data.source + " · Updated " +
-   new Date().toLocaleTimeString();
-
- }catch(error){
-  rows.innerHTML = "<tr><td colspan='5'>Crypto data unavailable. Please try again.</td></tr>";
-  status.textContent = "● ERROR: " + error.message;
- }finally{
-  button.disabled = false;
+  const url=API+"/api/quote?symbol="+encodeURIComponent(currentSymbol);
+  const response=await fetch(url);
+  const data=await response.json();
+  if(!response.ok||data.error)throw Error(data.error||"Quote unavailable");
+  const value=data.price??data.close??data.value??data.data?.price;
+  if(value===undefined||value===null||value==="")throw Error("Provider did not return a price");
+  document.getElementById("price").textContent=Number(value).toLocaleString("en-US",{maximumFractionDigits:8});
+  document.getElementById("quoteStatus").textContent="Quote received from provider · Updated "+new Date().toLocaleTimeString();
+ }catch(e){
+  document.getElementById("price").textContent="Unavailable";
+  document.getElementById("quoteStatus").textContent="Quote error: "+e.message;
  }
 }
+loadList();
+setInterval(()=>{if(currentSymbol)loadQuote();},30000);
 </script>
 </body>
- </html>
- 
+</html>
