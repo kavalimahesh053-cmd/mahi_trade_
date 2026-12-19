@@ -158,6 +158,27 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
     <span class="muted">Signal</span>
     <b id="signalValue">WAIT</b>
   </div>
+
+    <div class="stat">
+    <span class="muted">Smart Trend</span>
+    <b id="smartTrend">Waiting...</b>
+  </div>
+  <div class="stat">
+    <span class="muted">Pattern</span>
+    <b id="smartPattern">Waiting...</b>
+  </div>
+  <div class="stat">
+    <span class="muted">Entry</span>
+    <b id="smartEntry">Waiting...</b>
+  </div>
+  <div class="stat">
+    <span class="muted">Stop Loss</span>
+    <b id="smartStop">Waiting...</b>
+  </div>
+  <div class="stat">
+    <span class="muted">Target</span>
+    <b id="smartTarget">Waiting...</b>
+  </div>
  </div> 
 <div class="stat">
   <span class="muted">Bollinger Bands</span>
@@ -337,6 +358,19 @@ async function loadCandles(){
   if(!candleSeries)setupChart();
   if(!candleSeries)throw new Error("Chart unavailable");
   candleSeries.setData(rows);
+analyzeCandles(rows);
+const smart = getSmartAnalysis(rows);
+$("smartTrend").textContent = smart.trend;
+$("smartPattern").textContent = smart.pattern;
+$("smartEntry").textContent = smart.entry;
+$("smartStop").textContent = smart.stop;
+$("smartTarget").textContent = smart.target;
+const smart = getSmartAnalysis(rows);
+$("smartTrend").textContent = smart.trend;
+$("smartPattern").textContent = smart.pattern;
+$("smartEntry").textContent = smart.entry;
+$("smartStop").textContent = smart.stop;
+$("smartTarget").textContent = smart.target;
   analyzeCandles(rows);
   chart.timeScale().fitContent();
   $("chartMessage").textContent=rows.length+" real candles · "+d.source;
