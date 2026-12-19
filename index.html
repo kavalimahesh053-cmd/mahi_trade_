@@ -158,7 +158,28 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
     <span class="muted">Signal</span>
     <b id="signalValue">WAIT</b>
   </div>
- </div> </aside>
+ </div> 
+<div class="stat">
+  <span class="muted">Bollinger Bands</span>
+  <b id="bbValue">Calculating...</b>
+</div>
+<div class="stat">
+  <span class="muted">ATR (14)</span>
+  <b id="atrValue">Calculating...</b>
+</div>
+<div class="stat">
+  <span class="muted">Fibonacci 0.618</span>
+  <b id="fibValue">Calculating...</b>
+</div>
+<div class="stat">
+  <span class="muted">Support</span>
+  <b id="supportValue">Calculating...</b>
+</div>
+<div class="stat">
+  <span class="muted">Resistance</span>
+  <b id="resistanceValue">Calculating...</b>
+</div>
+  </aside>
  </div>
 </main>
 
@@ -335,44 +356,86 @@ function calculateEMA(values, period){
   return ema;
 }
 
+
 function analyzeCandles(rows){
-  const closes = rows.map(c=>Number(c.close)).filter(Number.isFinite);
-  if(closes.length < 200) return;
+  const data = rows.filter(c =>
+    Number.isFinite(Number(c.high)) &&
+    Number.isFinite(Number(c.low)) &&
+    Number.isFinite(Number(c.close))
+  );
 
-  const ema9 = calculateEMA(closes,9);
-  const ema21 = calculateEMA(closes,21);
-  const ema50 = calculateEMA(closes,50);
-  const ema200 = calculateEMA(closes,200);
+  const closes = data.map(c=>Number(c.close));
+  if(closes.length < 200) {
+    $("signalValue").textContent="WAIT - Need 200 candles";
+    return;
+  }
 
-  let gains=0, losses=0;
+  const ema9=calculateEMA(closes,9);
+  const ema21=calculateEMA(closes,21);
+  const ema50=calculateEMA(closes,50);
+  const ema200=calculateEMA(closes,200);
+
+  let gains=0,losses=0;
   for(let i=closes.length-14;i<closes.length;i++){
     const change=closes[i]-closes[i-1];
     if(change>0) gains+=change;
     else losses-=change;
   }
+  const rsi=losses===0?100:
+    100-(100/(1+(gains/14)/(losses/14)));
 
-  const avgGain=gains/14;
-  const avgLoss=losses/14;
-  const rsi=avgLoss===0?100:100-(100/(1+avgGain/avgLoss));
+  const fast=calculateEMA(closes,12);
+  const slow=calculateEMA(closes,26);
+  const macd=fast-slow;
 
-  const macdFast=calculateEMA(closes,12);
-  const macdSlow=calculateEMA(closes,26);
-  const macd=macdFast-macdSlow;
+  const last20=closes.slice(-20);
+  const mean=last20.reduce((a,b)=>a+b,0)/20;
+  const variance=last20.reduce((a,b)=>a+(b-mean)**2,0)/20;
+  const deviation=Math.sqrt(variance);
+  const upper=mean+2*deviation;
+  const lower=mean-2*deviation;
+
+  let trSum=0;
+  for(let i=data.length-14;i<data.length;i++){
+    const high=Number(data[i].high);
+    const low=Number(data[i].low);
+    const previous=Number(data[i-1].close);
+    trSum+=Math.max(high-low,Math.abs(high-previous),Math.abs(low-previous));
+  }
+  const atr=trSum/14;
+
+  const recent=data.slice(-100);
+  const high=Math.max(...recent.map(c=>Number(c.high)));
+  const low=Math.min(...recent.map(c=>Number(c.low)));
+  const fib=high-(high-low)*0.618;
+  const support=Math.min(...recent.map(c=>Number(c.low)));
+  const resistance=Math.max(...recent.map(c=>Number(c.high)));
+
+  const price=closes[closes.length-1];
 
   $("rsiValue").textContent=rsi.toFixed(2);
   $("macdValue").textContent=macd.toFixed(5);
   $("emaValue").textContent=ema9.toFixed(5)+" / "+ema21.toFixed(5);
   $("emaLongValue").textContent=ema50.toFixed(5)+" / "+ema200.toFixed(5);
 
+  $("bbValue").textContent=lower.toFixed(5)+" - "+upper.toFixed(5);
+  $("atrValue").textContent=atr.toFixed(5);
+  $("fibValue").textContent=fib.toFixed(5);
+  $("supportValue").textContent=support.toFixed(5);
+  $("resistanceValue").textContent=resistance.toFixed(5);
+
   let signal="WAIT";
-  if(ema9>ema21 && ema21>ema50 && ema50>ema200 && rsi>50 && rsi<70 && macd>0){
+  if(ema9>ema21 && ema21>ema50 && ema50>ema200 &&
+     rsi>50 && rsi<70 && macd>0 && price>mean){
     signal="BUY";
-  }else if(ema9<ema21 && ema21<ema50 && ema50<ema200 && rsi<50 && rsi>30 && macd<0){
+  }else if(ema9<ema21 && ema21<ema50 && ema50<ema200 &&
+     rsi<50 && rsi>30 && macd<0 && price<mean){
     signal="SELL";
   }
 
   $("signalValue").textContent=signal;
- }
+}
+ 
 function saveTrades(){
  localStorage.setItem("mahiTrades",JSON.stringify(trades));
  localStorage.setItem("mahiHistory",JSON.stringify(history));
