@@ -171,7 +171,7 @@ async function getJSON(url){
 function normalizeList(data, type){
  if(Array.isArray(data)) return data;
  const keys = type==="crypto"
-  ? ["coins","data","results"]
+  ? ["assets","coins","data","results"]
   : type==="forex" ? ["pairs","data","results"]
   : ["stocks","symbols","data","results"];
  for(const key of keys) if(Array.isArray(data[key])) return data[key];
