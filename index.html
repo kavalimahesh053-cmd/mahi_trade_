@@ -1,416 +1,408 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MAHI_TRADE | Market Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAHI_TRADE</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root{--bg:#07111f;--panel:#101e30;--panel2:#14263a;--cyan:#00e5ff;--green:#00d68f;--red:#ff5268;--text:#eef7ff;--muted:#91a5ba}
+:root{--bg:#07111f;--panel:#101e30;--line:#20344b;--cyan:#00e5ff;--muted:#91a7bd;--green:#00d68f;--red:#ff5572}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:18px 16px;background:#0b1929;border-bottom:1px solid #1b344c;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+body{margin:0;background:var(--bg);color:#eef7ff;font-family:Arial,sans-serif}
+header{padding:17px;background:#0b192a;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:22px;font-weight:900;color:var(--cyan);letter-spacing:1px}
-.status{font-size:12px;color:var(--green)}
-main{max-width:1200px;margin:auto;padding:16px}
-h2{font-size:17px;margin:0 0 14px}
-h3{font-size:15px;margin:0 0 12px}
-.panel{background:var(--panel);border:1px solid #1d354d;border-radius:14px;padding:16px;margin-bottom:15px}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:15px}
+.status{font-size:11px;color:var(--green)}
+main{max-width:1250px;margin:auto;padding:14px}
+h2{font-size:17px;margin:8px 0 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:13px}
+.tabs,.timeframes{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px}
 button,select,input{font:inherit}
-button{border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer}
-.tab{background:var(--panel2);color:var(--text);white-space:nowrap}
-.tab.active{background:var(--cyan);color:#00121c}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.metric{background:var(--panel2);padding:14px;border-radius:11px;min-width:0}
-.metric small{color:var(--muted);display:block;margin-bottom:8px}
-.metric strong{font-size:20px;overflow-wrap:anywhere}
-.price{color:var(--cyan)}
-.green{color:var(--green)!important}
-.red{color:var(--red)!important}
+button{background:#182b40;color:#dcecff;border:1px solid #29445e;padding:10px 13px;border-radius:8px;cursor:pointer;white-space:nowrap}
+button.active{background:#063b4b;color:var(--cyan);border-color:var(--cyan)}
+button.buy{background:#064b39;color:#70ffca}
+button.sell{background:#512032;color:#ffb4c1}
+input,select{background:#091727;color:white;border:1px solid #29445e;border-radius:8px;padding:11px;min-width:0}
+.search{width:100%;margin:8px 0 12px}
+.market-list{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.asset{min-width:125px;text-align:left;background:#0a1929}
+.asset small{display:block;color:var(--muted);margin-top:5px}
+.price{font-size:27px;font-weight:bold;color:var(--cyan);margin:8px 0}
 .muted{color:var(--muted);font-size:12px}
-input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #29435c;background:#091727;color:var(--text);margin:6px 0 12px}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.primary{background:var(--cyan);color:#00121c}
-.buy{background:#087b5c;color:white}
-.sell{background:#a72c43;color:white}
-.close{background:#334b64;color:white}
-button:disabled{opacity:.5;cursor:not-allowed}
-table{width:100%;border-collapse:collapse;min-width:470px;font-size:13px}
-th,td{padding:12px 9px;text-align:left;border-bottom:1px solid #22374d}
-th{color:var(--muted)}
-.table-wrap{overflow-x:auto}
-.coin-name{font-weight:bold}
-.trade{padding:12px;background:var(--panel2);border-radius:10px;margin:8px 0}
-.trade-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.notice{background:#332b17;color:#ffe2a1;padding:12px;border-radius:9px;font-size:12px;line-height:1.5}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(min-width:750px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}main{padding:24px}}
+#chart{height:340px;width:100%;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#0a1929;border-radius:9px;padding:12px}
+.stat b{display:block;font-size:17px;margin-top:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.trade-buttons{display:flex;gap:8px;margin-top:10px}
+.trade-buttons button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+#message{font-size:12px;color:var(--muted);padding:6px 0}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
+@media(min-width:800px){.layout{display:grid;grid-template-columns:1fr 320px;gap:13px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">⚡ MAHI_TRADE</div>
- <div class="status" id="connection">● Connecting...</div>
+ <div class="logo">MAHI_TRADE</div>
+ <div class="status">● MARKET ANALYZER</div>
 </header>
 
 <main>
  <div class="panel">
-  <h2>Market Dashboard</h2>
-  <div class="tabs">
-   <button class="tab active" data-market="forex">Forex</button>
-   <button class="tab" data-market="crypto">Crypto</button>
-   <button class="tab" data-market="stocks">Stocks</button>
-   <button class="tab" data-market="metals">Gold & Silver</button>
-  </div>
-  <label class="muted" for="search">Search market</label>
-  <input id="search" placeholder="Search symbol or name...">
-  <label class="muted" for="asset">Select asset</label>
-  <select id="asset"></select>
-  <div class="grid">
-   <div class="metric">
-    <small>Selected Market</small>
-    <strong id="selectedName">Loading...</strong>
-   </div>
-   <div class="metric">
-    <small>Current Price</small>
-    <strong class="price" id="currentPrice">--</strong>
-   </div>
-   <div class="metric">
-    <small>Market Data</small>
-    <strong id="dataStatus">Loading</strong>
-   </div>
-   <div class="metric">
-    <small>Last Updated</small>
-    <strong id="lastUpdated" style="font-size:14px">--</strong>
-   </div>
-  </div>
-  <div class="row" style="margin-top:14px">
-   <button class="primary" id="refresh">↻ Refresh Price</button>
-   <span class="muted" id="refreshInfo">Automatic refresh every 30 seconds</span>
-  </div>
-  <p class="muted" id="marketMessage"></p>
- </div>
-
- <div class="panel">
-  <h2>Market Watchlist</h2>
-  <div class="table-wrap">
-   <table>
-    <thead><tr><th>Asset</th><th>Symbol</th><th>Price / Change</th></tr></thead>
-    <tbody id="marketRows"><tr><td colspan="3">Loading market data...</td></tr></tbody>
-   </table>
-  </div>
-  <p class="muted" id="listInfo"></p>
- </div>
-
- <div class="panel">
-  <h2>AI Market Analysis</h2>
-  <div class="grid">
-   <div class="metric"><small>Current Signal</small><strong id="signal">WAIT</strong></div>
-   <div class="metric"><small>Analysis Status</small><strong>Not active</strong></div>
-  </div>
-  <p class="muted">Technical indicators and verified signal calculations are not implemented yet. WAIT is a placeholder, not a trading recommendation.</p>
- </div>
-
- <div class="panel">
-  <h2>Virtual Trade Simulator</h2>
-  <p class="muted">Practice with simulated trades only. No real money is used.</p>
-  <div class="grid">
-   <div class="metric"><small>Open Trades</small><strong id="openCount">0</strong></div>
-   <div class="metric"><small>Closed Trades</small><strong id="closedCount">0</strong></div>
-   <div class="metric"><small>Total Virtual P/L</small><strong id="totalPnl">₹0.00</strong></div>
-   <div class="metric"><small>Win Rate</small><strong id="winRate">0%</strong></div>
-  </div>
-  <label class="muted" for="amount">Virtual trade amount (₹)</label>
-  <input id="amount" type="number" min="1" value="100">
   <div class="row">
-   <button class="buy" id="buyBtn">BUY / UP</button>
-   <button class="sell" id="sellBtn">SELL / DOWN</button>
+   <h2>Market Dashboard</h2>
+   <span class="muted" id="lastUpdate">Connecting...</span>
   </div>
-  <p class="muted" id="tradeMessage">Select an asset and wait for a valid price before opening a virtual trade.</p>
-  <h3 style="margin-top:18px">Open Trades</h3>
-  <div id="openTrades"><p class="muted">No open trades.</p></div>
-  <h3 style="margin-top:18px">Trade History</h3>
-  <div id="tradeHistory"><p class="muted">No completed trades.</p></div>
+  <div class="tabs" id="marketTabs">
+   <button class="active" data-market="forex">Forex</button>
+   <button data-market="crypto">Crypto</button>
+   <button data-market="stocks">Stocks</button>
+   <button data-market="metals">Gold & Silver</button>
+  </div>
+  <input id="search" class="search" placeholder="Search symbol...">
+  <div id="marketList" class="market-list"></div>
+  <div id="message">Loading market data...</div>
  </div>
 
- <div class="notice">
-  <b>Important:</b> MAHI_TRADE is an educational market dashboard and virtual trading simulator. Market data availability depends on the data provider and your API plan. No guaranteed profit or real-money execution.
+ <div class="layout">
+  <section>
+   <div class="panel">
+    <div class="row">
+     <div>
+      <div class="muted">SELECTED MARKET</div>
+      <h2 id="selectedName">EUR/USD</h2>
+     </div>
+     <button id="refreshBtn">↻ Refresh</button>
+    </div>
+    <div class="price" id="currentPrice">--</div>
+    <div class="muted" id="sourceLabel">Live data</div>
+    <div class="timeframes" id="timeframes">
+     <button data-tf="1m">1m</button>
+     <button class="active" data-tf="5m">5m</button>
+     <button data-tf="15m">15m</button>
+     <button data-tf="30m">30m</button>
+     <button data-tf="1h">1h</button>
+     <button data-tf="4h">4h</button>
+    </div>
+    <div id="chart"></div>
+    <div id="chartMessage" class="muted">Loading historical candles...</div>
+   </div>
+
+   <div class="panel">
+    <h2>Virtual Trade Simulator</h2>
+    <div class="grid">
+     <div class="stat"><span class="muted">Virtual Balance</span><b id="balance">₹10,000</b></div>
+     <div class="stat"><span class="muted">Closed P/L</span><b id="totalPL">₹0</b></div>
+     <div class="stat"><span class="muted">Open Trades</span><b id="openCount">0</b></div>
+     <div class="stat"><span class="muted">Win Rate</span><b id="winRate">0%</b></div>
+    </div>
+    <p class="muted">Practice only. No real-money orders.</p>
+    <label class="muted">Virtual trade amount</label>
+    <input id="tradeAmount" type="number" value="100" min="1" style="width:100%;margin-top:7px">
+    <div class="trade-buttons">
+     <button class="buy" id="buyBtn">BUY / LONG</button>
+     <button class="sell" id="sellBtn">SELL / SHORT</button>
+    </div>
+    <div id="tradeMessage" class="muted"></div>
+   </div>
+
+   <div class="panel">
+    <h2>Open Trades</h2>
+    <div id="openTrades" class="muted">No open trades</div>
+   </div>
+
+   <div class="panel">
+    <h2>Trade History</h2>
+    <div id="history" class="muted">No closed trades</div>
+   </div>
+  </section>
+
+  <aside>
+   <div class="panel">
+    <h2>Market Information</h2>
+    <div class="stat"><span class="muted">Selected Symbol</span><b id="infoSymbol">EUR/USD</b></div>
+    <div class="stat" style="margin-top:8px"><span class="muted">Timeframe</span><b id="infoTF">5m</b></div>
+    <div class="stat" style="margin-top:8px"><span class="muted">Data Source</span><b style="font-size:13px">Market API</b></div>
+   </div>
+   <div class="panel">
+    <h2>Analysis Status</h2>
+    <div class="stat">
+     <span class="muted">Chart Data</span>
+     <b id="dataStatus">Loading...</b>
+    </div>
+    <p class="muted">Technical indicators and signal engine will be added in the next upgrade. This version does not generate BUY/SELL recommendations.</p>
+   </div>
+  </aside>
  </div>
 </main>
-<footer>MAHI_TRADE • Market Analysis & Virtual Trading Dashboard</footer>
+
+<footer>MAHI_TRADE · Educational Market Analysis & Virtual Trading</footer>
 
 <script>
-const API = "https://mahi-trade-api.kavalimahesh053.workers.dev";
+const API="https://mahi-trade-api.kavalimahesh053.workers.dev";
+let market="forex", symbol="EUR/USD", timeframe="5m";
+let assets=[], currentPrice=0, chart=null, candleSeries=null;
+let quotes={};
+let trades=JSON.parse(localStorage.getItem("mahiTrades")||"[]");
+let history=JSON.parse(localStorage.getItem("mahiHistory")||"[]");
+let balance=Number(localStorage.getItem("mahiBalance")||10000);
 
-let market = "forex";
-let assets = {forex:[],crypto:[],stocks:[],metals:[
- {symbol:"XAU/USD",name:"Gold"},
- {symbol:"XAG/USD",name:"Silver"}
-]};
-let selected = "";
-let currentPrice = null;
-let trades = JSON.parse(localStorage.getItem("mahiTrades") || "[]");
-let marketData = [];
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n||0).toFixed(2);
 
-const $ = id => document.getElementById(id);
-const money = n => Number(n).toLocaleString("en-IN",{maximumFractionDigits:6});
-
-function setStatus(text,ok=false){
- $("connection").textContent = (ok?"● ":"● ")+text;
- $("connection").style.color = ok ? "var(--green)" : "var(--red)";
+async function api(path){
+ const r=await fetch(API+path);
+ const d=await r.json();
+ if(!r.ok || d.error) throw new Error(d.error||"API error");
+ return d;
 }
 
-async function getJSON(url){
- const response = await fetch(url);
- const data = await response.json();
- if(!response.ok || data.error) throw new Error(data.message || data.error || "API request failed");
- return data;
-}
-
-function normalizeList(data, type){
- if(Array.isArray(data)) return data;
- const keys = type==="crypto"
-  ? ["assets","coins","data","results"]
-  : type==="forex" ? ["pairs","data","results"]
-  : ["stocks","symbols","data","results"];
- for(const key of keys) if(Array.isArray(data[key])) return data[key];
+function normalize(data,type){
+ if(Array.isArray(data))return data;
+ const keys=type==="crypto"?["assets","coins","data","results"]:
+ type==="forex"?["pairs","data","results"]:
+ ["stocks","symbols","data","results"];
+ for(const k of keys)if(Array.isArray(data[k]))return data[k];
  return [];
 }
 
-function normalizeAsset(item,type){
- if(typeof item==="string") return {symbol:item,name:item};
- if(type==="crypto"){
-  return {
-   symbol:String(item.symbol||"").toUpperCase(),
-   name:item.name||item.symbol||"Crypto",
-   price:item.current_price ?? item.price ?? null,
-   change:item.price_change_percentage_24h ?? item.change_24h ?? null
-  };
- }
- return {
-  symbol:item.symbol || item.ticker || "",
-  name:item.name || item.base || item.company || item.symbol || ""
- };
+function symbolOf(item){
+ return item.symbol||item.currency_pair||item.ticker||"";
 }
 
-async function loadMarket(type){
- market = type;
- document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.market===type));
- $("search").value="";
- $("marketRows").innerHTML="<tr><td colspan='3'>Loading...</td></tr>";
- $("marketMessage").textContent="";
- currentPrice=null;
- $("currentPrice").textContent="--";
- $("dataStatus").textContent="Loading";
- $("selectedName").textContent="--";
-
+async function loadMarket(){
+ $("message").textContent="Loading "+market+"...";
  try{
-  if(type==="forex"){
-   const d=await getJSON(API+"/api/forex/top100");
-   assets.forex=normalizeList(d,"forex").map(x=>normalizeAsset(x,"forex")).filter(x=>x.symbol);
-  }else if(type==="crypto"){
-   const d=await getJSON(API+"/api/crypto/top100");
-   assets.crypto=normalizeList(d,"crypto").map(x=>normalizeAsset(x,"crypto")).filter(x=>x.symbol);
-  }else if(type==="stocks"){
-   const d=await getJSON(API+"/api/stocks/top100");
-   assets.stocks=normalizeList(d,"stocks").map(x=>normalizeAsset(x,"stocks")).filter(x=>x.symbol);
-  }
-  marketData=assets[type]||[];
-  if(type==="metals") marketData=assets.metals;
-  selected=marketData[0]?.symbol||"";
+  let data;
+  if(market==="forex")data=await api("/api/forex/top100");
+  else if(market==="crypto")data=await api("/api/crypto/top100");
+  else if(market==="stocks")data=await api("/api/stocks/top100");
+  else data={stocks:[{symbol:"XAU/USD"},{symbol:"XAG/USD"}]};
+
+  assets=normalize(data,market);
+  if(market==="metals")assets=data.stocks;
+  if(!assets.length)throw new Error("No market symbols returned");
+
   renderAssets();
-  await refreshPrice();
-  setStatus("API connected",true);
+  $("message").textContent=assets.length+" symbols loaded";
+  if(!assets.some(a=>symbolOf(a)===symbol)){
+   symbol=symbolOf(assets[0])||"XAU/USD";
+  }
+  await selectSymbol(symbol);
  }catch(e){
-  $("marketRows").innerHTML="<tr><td colspan='3'>Unable to load market list.</td></tr>";
-  $("marketMessage").textContent=e.message;
-  $("dataStatus").textContent="API Error";
-  setStatus("API error");
+  $("message").textContent="Market error: "+e.message;
  }
 }
 
 function renderAssets(){
- const query=$("search").value.toLowerCase();
- const list=marketData.filter(x=>
-  (x.symbol+" "+x.name).toLowerCase().includes(query)
- );
- $("asset").innerHTML="";
- list.forEach(x=>{
-  const op=document.createElement("option");
-  op.value=x.symbol;
-  op.textContent=x.symbol+" — "+x.name;
-  $("asset").appendChild(op);
- });
- if(list.some(x=>x.symbol===selected)) $("asset").value=selected;
- else selected=list[0]?.symbol||"";
- $("listInfo").textContent=list.length+" assets shown";
- renderRows(list);
-}
-
-function renderRows(list){
- $("marketRows").innerHTML="";
- list.slice(0,100).forEach(x=>{
-  const tr=document.createElement("tr");
-  const change=x.change==null?"--":Number(x.change).toFixed(2)+"%";
-  const price=x.price==null?"Select to load":money(x.price);
-  tr.innerHTML="<td class='coin-name'></td><td></td><td></td>";
-  tr.children[0].textContent=x.name;
-  tr.children[1].textContent=x.symbol;
-  tr.children[2].textContent=market==="crypto" ? price+" / "+change : "Select for quote";
-  tr.style.cursor="pointer";
-  tr.onclick=()=>{selected=x.symbol;$("asset").value=x.symbol;refreshPrice()};
-  $("marketRows").appendChild(tr);
+ const q=$("search").value.toLowerCase();
+ $("marketList").innerHTML="";
+ assets.filter(a=>{
+  const s=symbolOf(a);
+  return s.toLowerCase().includes(q)||(a.name||"").toLowerCase().includes(q);
+ }).slice(0,100).forEach(a=>{
+  const s=symbolOf(a);
+  const b=document.createElement("button");
+  b.className="asset"+(s===symbol?" active":"");
+  const p=market==="crypto"&&a.price!=null?"$"+Number(a.price).toLocaleString("en-US",{maximumFractionDigits:6}):s;
+  b.innerHTML="<strong>"+(a.name||s)+"</strong><small>"+s+"</small><small>"+(market==="crypto"?p:"Select market")+"</small>";
+  b.onclick=()=>selectSymbol(s);
+  $("marketList").appendChild(b);
  });
 }
 
-async function refreshPrice(){
- if(!selected){$("marketMessage").textContent="No asset selected.";return}
- const item=marketData.find(x=>x.symbol===selected);
- $("selectedName").textContent=item?.name||selected;
- $("dataStatus").textContent="Loading...";
- $("currentPrice").textContent="--";
+async function selectSymbol(s){
+ symbol=s;
+ $("selectedName").textContent=s;
+ $("infoSymbol").textContent=s;
+ $("currentPrice").textContent="Loading...";
+ renderAssets();
+ await Promise.allSettled([loadQuote(),loadCandles()]);
+}
+
+async function loadQuote(){
  try{
-  let price=null;
   if(market==="crypto"){
-   price=item?.price;
-   if(price==null) throw new Error("Price not available from crypto provider");
-  }else{
-   const d=await getJSON(API+"/api/quote?symbol="+encodeURIComponent(selected));
-   price=Number(d.price ?? d.close ?? d.value);
-   if(!Number.isFinite(price)) throw new Error(d.message||"Price not available");
+   const item=assets.find(a=>symbolOf(a)===symbol);
+   if(item&&item.price!=null){
+    currentPrice=Number(item.price);
+    $("currentPrice").textContent="$"+currentPrice.toLocaleString("en-US",{maximumFractionDigits:8});
+    $("sourceLabel").textContent="CoinGecko market price";
+    quotes[symbol]=currentPrice;
+    updateTradeDisplays();
+    return;
+   }
   }
-  currentPrice=Number(price);
-  if(!Number.isFinite(currentPrice)) throw new Error("Invalid price received");
-  $("currentPrice").textContent=money(currentPrice);
-  $("dataStatus").textContent="API data received";
-  $("lastUpdated").textContent=new Date().toLocaleTimeString();
-  $("marketMessage").textContent="Price received from market data API. Provider updates may be delayed.";
-  setStatus("Market data received",true);
-  updateOpenTradeDisplays();
+  const d=await api("/api/quote?symbol="+encodeURIComponent(symbol));
+  currentPrice=Number(d.price);
+  if(!Number.isFinite(currentPrice))throw new Error("Invalid price");
+  $("currentPrice").textContent=currentPrice.toLocaleString("en-US",{maximumFractionDigits:8});
+  $("sourceLabel").textContent="Twelve Data · "+new Date().toLocaleTimeString();
+  quotes[symbol]=currentPrice;
+  updateTradeDisplays();
  }catch(e){
-  currentPrice=null;
-  $("dataStatus").textContent="Unavailable";
-  $("marketMessage").textContent=e.message+" — Check provider support or API limits.";
-  setStatus("Price unavailable");
+  $("currentPrice").textContent="Unavailable";
+  $("sourceLabel").textContent=e.message;
  }
 }
 
-$("search").addEventListener("input",renderAssets);
-$("asset").addEventListener("change",e=>{selected=e.target.value;refreshPrice()});
-$("refresh").onclick=refreshPrice;
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>loadMarket(b.dataset.market));
+function setupChart(){
+ const el=$("chart");
+ if(!window.LightweightCharts){
+  $("chartMessage").textContent="Chart library could not load. Check internet connection.";
+  return;
+ }
+ chart=LightweightCharts.createChart(el,{
+  width:el.clientWidth,height:340,
+  layout:{background:{color:"#101e30"},textColor:"#c6d8eb"},
+  grid:{vertLines:{color:"#20344b"},horzLines:{color:"#20344b"}},
+  rightPriceScale:{borderColor:"#29445e"},
+  timeScale:{borderColor:"#29445e",timeVisible:true,secondsVisible:false},
+  crosshair:{mode:1}
+ });
+ candleSeries=chart.addCandlestickSeries({
+  upColor:"#00d68f",downColor:"#ff5572",
+  borderUpColor:"#00d68f",borderDownColor:"#ff5572",
+  wickUpColor:"#00d68f",wickDownColor:"#ff5572"
+ });
+ window.addEventListener("resize",()=>{
+  if(chart)chart.applyOptions({width:el.clientWidth});
+ });
+}
+
+function candleTime(value){
+ const t=Date.parse(value+"Z");
+ return Math.floor(t/1000);
+}
+
+async function loadCandles(){
+ $("chartMessage").textContent="Loading "+timeframe+" candles...";
+ $("infoTF").textContent=timeframe;
+ try{
+  const d=await api("/api/candles?symbol="+encodeURIComponent(symbol)+
+    "&interval="+timeframe+"&outputsize=300");
+  const rows=(d.candles||[]).map(c=>({
+   time:candleTime(c.time),
+   open:c.open,high:c.high,low:c.low,close:c.close
+  })).filter(c=>Number.isFinite(c.time)&&c.open>0&&c.high>0&&c.low>0&&c.close>0);
+
+  if(!rows.length)throw new Error("No historical candles available");
+  if(!candleSeries)setupChart();
+  if(!candleSeries)throw new Error("Chart unavailable");
+  candleSeries.setData(rows);
+  chart.timeScale().fitContent();
+  $("chartMessage").textContent=rows.length+" real candles · "+d.source;
+  $("dataStatus").textContent="Loaded";
+ }catch(e){
+  $("chartMessage").textContent="Chart unavailable: "+e.message;
+  $("dataStatus").textContent="Unavailable";
+ }
+}
 
 function saveTrades(){
  localStorage.setItem("mahiTrades",JSON.stringify(trades));
- renderTrades();
-}
-
-function openTrade(direction){
- const amount=Number($("amount").value);
- if(!selected || !Number.isFinite(currentPrice) || currentPrice<=0){
-  $("tradeMessage").textContent="Valid market price required before opening a virtual trade.";
-  return;
- }
- if(!Number.isFinite(amount)||amount<=0){
-  $("tradeMessage").textContent="Enter a valid virtual amount.";
-  return;
- }
- trades.unshift({
-  id:Date.now(),
-  symbol:selected,
-  market,
-  direction,
-  amount,
-  entry:currentPrice,
-  opened:new Date().toISOString(),
-  status:"OPEN"
- });
- saveTrades();
- $("tradeMessage").textContent="Virtual "+direction+" trade opened at "+money(currentPrice)+".";
-}
-
-function closeTrade(id){
- const t=trades.find(x=>x.id===id && x.status==="OPEN");
- if(!t || !Number.isFinite(currentPrice)) return;
- const change=t.direction==="BUY"
-  ? (currentPrice-t.entry)/t.entry
-  : (t.entry-currentPrice)/t.entry;
- t.exit=currentPrice;
- t.pnl=t.amount*change;
- t.closed=new Date().toISOString();
- t.status="CLOSED";
- saveTrades();
-}
-
-function updateOpenTradeDisplays(){
- renderTrades();
+ localStorage.setItem("mahiHistory",JSON.stringify(history));
+ localStorage.setItem("mahiBalance",String(balance));
 }
 
 function renderTrades(){
- const open=trades.filter(t=>t.status==="OPEN");
- const closed=trades.filter(t=>t.status==="CLOSED");
- const total=closed.reduce((s,t)=>s+(Number(t.pnl)||0),0);
- const wins=closed.filter(t=>t.pnl>0).length;
- $("openCount").textContent=open.length;
- $("closedCount").textContent=closed.length;
- $("totalPnl").textContent=(total<0?"-₹":"₹")+money(Math.abs(total));
- $("totalPnl").className=total>=0?"green":"red";
- $("winRate").textContent=closed.length?Math.round(wins/closed.length*100)+"%":"0%";
+ $("balance").textContent=money(balance);
+ const pl=history.reduce((a,t)=>a+t.pnl,0);
+ $("totalPL").textContent=money(pl);
+ $("totalPL").className=pl>=0?"positive":"negative";
+ $("openCount").textContent=trades.length;
+ const wins=history.filter(t=>t.pnl>0).length;
+ $("winRate").textContent=history.length?Math.round(wins/history.length*100)+"%":"0%";
 
- $("openTrades").innerHTML=open.length?"":"<p class='muted'>No open trades.</p>";
- open.forEach(t=>{
-  const div=document.createElement("div");
-  div.className="trade";
-  const livePnl=currentPrice && t.symbol===selected
-   ? t.amount*(t.direction==="BUY"?(currentPrice-t.entry)/t.entry:(t.entry-currentPrice)/t.entry)
-   : null;
-  const top=document.createElement("div");
-  top.className="trade-top";
-  const title=document.createElement("b");
-  title.textContent=t.symbol+" • "+t.direction;
-  const value=document.createElement("span");
-  value.textContent=livePnl===null?"P/L: --":"P/L: ₹"+money(livePnl);
-  value.className=livePnl===null?"muted":livePnl>=0?"green":"red";
-  top.append(title,value);
-  const detail=document.createElement("p");
-  detail.className="muted";
-  detail.textContent="Entry: "+money(t.entry)+" | Amount: ₹"+money(t.amount);
-  const btn=document.createElement("button");
-  btn.className="close";
-  btn.textContent="Close Virtual Trade";
-  btn.onclick=()=>{
-   if(t.symbol!==selected || t.market!==market){
-    $("tradeMessage").textContent="Select "+t.symbol+" in "+t.market+" to close this trade at the current quote.";
-    return;
-   }
-   closeTrade(t.id);
-  };
-  div.append(top,detail,btn);
-  $("openTrades").appendChild(div);
- });
+ $("openTrades").innerHTML=trades.length?trades.map(t=>
+  `<div class="stat" style="margin:7px 0">
+   <b>${t.side} · ${t.symbol}</b>
+   <span class="muted">Entry: ${t.entry} · Amount: ${money(t.amount)}</span>
+   <button onclick="closeTrade('${t.id}')" style="width:100%;margin-top:8px">Close Virtual Trade</button>
+  </div>`).join(""):"No open trades";
 
- $("tradeHistory").innerHTML=closed.length?"":"<p class='muted'>No completed trades.</p>";
- closed.slice(0,20).forEach(t=>{
-  const div=document.createElement("div");
-  div.className="trade";
-  const p=document.createElement("p");
-  p.textContent=t.symbol+" • "+t.direction+" • P/L: ₹"+money(t.pnl);
-  p.className=t.pnl>=0?"green":"red";
-  const small=document.createElement("small");
-  small.className="muted";
-  small.textContent="Entry "+money(t.entry)+" → Exit "+money(t.exit);
-  div.append(p,small);
-  $("tradeHistory").appendChild(div);
- });
+ $("history").innerHTML=history.length?
+  `<table><tr><th>Symbol</th><th>Side</th><th>P/L</th></tr>`+
+  history.slice().reverse().slice(0,30).map(t=>
+   `<tr><td>${t.symbol}</td><td>${t.side}</td><td class="${t.pnl>=0?"positive":"negative"}">${money(t.pnl)}</td></tr>`
+  ).join("")+"</table>":"No closed trades";
 }
 
+function openTrade(side){
+ if(!currentPrice||!Number.isFinite(currentPrice)){
+  $("tradeMessage").textContent="Live price unavailable.";
+  return;
+ }
+ const amount=Number($("tradeAmount").value);
+ if(!amount||amount<=0||amount>balance){
+  $("tradeMessage").textContent="Enter a valid amount within virtual balance.";
+  return;
+ }
+ balance-=amount;
+ trades.push({
+  id:Date.now().toString(),symbol,side,entry:currentPrice,
+  amount,opened:new Date().toISOString()
+ });
+ saveTrades();
+ renderTrades();
+ $("tradeMessage").textContent="Virtual "+side+" trade opened.";
+}
+
+function closeTrade(id){
+ const index=trades.findIndex(t=>t.id===id);
+ if(index<0)return;
+ const t=trades[index];
+ const price=quotes[t.symbol]|| (t.symbol===symbol?currentPrice:0);
+ if(!price){
+  alert("Current quote unavailable. Select the symbol and refresh first.");
+  return;
+ }
+ const change=t.side==="BUY"?(price-t.entry)/t.entry:(t.entry-price)/t.entry;
+ const pnl=t.amount*change;
+ balance+=t.amount+pnl;
+ history.push({...t,exit:price,pnl,closed:new Date().toISOString()});
+ trades.splice(index,1);
+ saveTrades();
+ renderTrades();
+}
+
+function updateTradeDisplays(){
+ renderTrades();
+}
+
+$("marketTabs").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-market]");
+ if(!b)return;
+ market=b.dataset.market;
+ document.querySelectorAll("#marketTabs button").forEach(x=>x.classList.toggle("active",x===b));
+ loadMarket();
+});
+
+$("timeframes").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-tf]");
+ if(!b)return;
+ timeframe=b.dataset.tf;
+ document.querySelectorAll("#timeframes button").forEach(x=>x.classList.toggle("active",x===b));
+ loadCandles();
+});
+
+$("search").addEventListener("input",renderAssets);
+$("refreshBtn").onclick=()=>Promise.allSettled([loadQuote(),loadCandles()]);
 $("buyBtn").onclick=()=>openTrade("BUY");
 $("sellBtn").onclick=()=>openTrade("SELL");
 
 renderTrades();
-loadMarket("forex");
-setInterval(()=>{if(selected)refreshPrice()},30000);
+setupChart();
+loadMarket();
+
+setInterval(()=>{
+ loadQuote();
+ $("lastUpdate").textContent="Updated "+new Date().toLocaleTimeString();
+},30000);
 </script>
 </body>
 </html>
